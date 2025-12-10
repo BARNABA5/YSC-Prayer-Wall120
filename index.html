@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Youth Prayer Hub</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+            background: #4a2dff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #3620cc;
+        }
+
+        .success {
+            margin-top: 15px;
+            padding: 10px;
+            background: #d4ffd7;
+            color: #0d8a17;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Youth Prayer Hub 🙏</h2>
+
+        <input type="text" id="name" placeholder="Your Name (optional)">
+        
+        <select id="category">
+            <option value="General">Select Category</option>
+            <option value="Healing">Healing</option>
+            <option value="Family">Family</option>
+            <option value="Spiritual Growth">Spiritual Growth</option>
+            <option value="Exams & School">Exams & School</option>
+            <option value="Thanksgiving">Thanksgiving</option>
+            <option value="Deliverance">Deliverance</option>
+            <option value="Personal Struggles">Personal Struggles</option>
+        </select>
+
+        <textarea id="prayer" rows="5" placeholder="Type your prayer request here..."></textarea>
+
+        <button onclick="submitPrayer()">Submit Prayer Request</button>
+
+        <div class="success" id="successMessage">
+            Prayer request submitted successfully! 🙏✨
+        </div>
+    </div>
+
+<button onclick="window.location.href='prayer_wall.html'" style="margin-top:20px; display:block; margin-left:auto; margin-right:auto; padding:10px 20px; background:#4a2dff; color:white; border:none; border-radius:6px; cursor:pointer;">View Prayer Wall</button>
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbz-BnwBh20-n0viCgqal0PFqx-5sgcdR76-Lv6NKAQb1_xn8d9DbKDWunLE67oo_QE4/exec";
+
+        function submitPrayer() {
+            const name = document.getElementById("name").value;
+            const prayer = document.getElementById("prayer").value;
+            const category = document.getElementById("category").value;
+
+            if (prayer.trim() === "") {
+                alert("Please enter a prayer request.");
+                return;
+            }
+
+            fetch(API_URL, {
+                method: "POST",
+                body: JSON.stringify({
+                    name: name || "Anonymous",
+                    prayer: prayer,
+                    category: category
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("successMessage").style.display = "block";
+                document.getElementById("prayer").value = "";
+                document.getElementById("name").value = "";
+                document.getElementById("category").value = "General";
+            });
+        }
+    </script>
+
+</body>
+</html>

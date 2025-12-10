@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prayer Wall - Youth Prayer Hub</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f8ff;
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #4a2dff;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .prayer-card {
+            background: white;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .prayer-card:hover {
+            transform: scale(1.02);
+        }
+
+        .prayer-card h3 {
+            margin: 0 0 5px 0;
+            color: #3620cc;
+        }
+
+        .prayer-card p {
+            margin: 5px 0;
+        }
+
+        .timestamp {
+            font-size: 0.8em;
+            color: #888;
+        }
+
+        .category {
+            font-weight: bold;
+            color: #4a2dff;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Prayer Wall 🙏</h2>
+
+    <div class="container" id="prayerContainer">
+        <!-- Prayer requests will appear here -->
+    </div><script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbz-BnwBh20-n0viCgqal0PFqx-5sgcdR76-Lv6NKAQb1_xn8d9DbKDWunLE67oo_QE4/exec";
+
+    async function fetchPrayers() {
+        try {
+            const response = await fetch(API_URL);
+            const data = await response.json();
+
+            const container = document.getElementById("prayerContainer");
+            container.innerHTML = "";
+
+            // Sort by newest first
+            data.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            data.forEach((prayer, index) => {
+                const card = document.createElement("div");
+                card.className = "prayer-card";
+
+                // Check if user already prayed for this prayer
+                const prayedKey = "prayed_" + index;
+                const alreadyPrayed = localStorage.getItem(prayedKey);
+
+                card.innerHTML = `
+                    <h3>${prayer.name}</h3>
+                    <p class="category">Category: ${prayer.category}</p>
+                    <p>${prayer.prayer}</p>
+                    <p class="timestamp">${new Date(prayer.timestamp).toLocaleString()}</p>
+                    <p>
+                        <button id="btn-${index}" ${alreadyPrayed ? "disabled" : ""} onclick="prayingFor(${index})">
+                            🙏 I'm Praying
+                        </button> 
+                        <span id="count-${index}">${prayer.prayingCount || 0}</span> praying
+                    </p>
+                `;
+
+                container.appendChild(card);
+            });
+
+        } catch (error) {
+            console.error("Error fetching prayers:", error);
+        }
+    }
+
+    function prayingFor(index) {
+        const prayedKey = "prayed_" + index;
+
+        // Check if already prayed
+        if (localStorage.getItem(prayedKey)) return;
+
+        fetch(API_URL + "?action=praying&index=" + index)
+            .then(() => {
+                const countEl = document.getElementById("count-" + index);
+                countEl.textContent = parseInt(countEl.textContent || 0) + 1;
+
+                // Disable button and mark as prayed
+                const btn = document.getElementById("btn-" + index);
+                btn.disabled = true;
+                localStorage.setItem(prayedKey, "true");
+            })
+            .catch(err => console.error("Error updating praying count:", err));
+    }
+
+    // Fetch prayers on page load
+    fetchPrayers();
+
+    // Refresh every 60 seconds
+    setInterval(fetchPrayers, 60000);
+    let deviceId = localStorage.getItem("deviceId");
+if (!deviceId) {
+    deviceId = Date.now() + "_" + Math.floor(Math.random() * 100000);
+    localStorage.setItem("deviceId", deviceId);
+}
+else if (e.parameter.action === "praying") {
+    const rowIndex = parseInt(e.parameter.index) + 2;
+    const deviceId = e.parameter.deviceId;
+
+    const currentIds = sheet.getRange(rowIndex, 7).getValue(); // Column G = PrayedBy
+    let idArray = currentIds ? currentIds.toString().split(",") : [];
+
+    if (!idArray.includes(deviceId)) {
+        idArray.push(deviceId);
+        sheet.getRange(rowIndex, 7).setValue(idArray.join(","));
+
+        // Also increment PrayingCount
+        const currentCount = sheet.getRange(rowIndex, 6).getValue() || 0;
+        sheet.getRange(rowIndex, 6).setValue(currentCount + 1);
+    }
+}
+const alreadyPrayed = prayer.prayedBy?.split(",").includes(deviceId);
+
+</script>
+
+
+</body>
+</html>
